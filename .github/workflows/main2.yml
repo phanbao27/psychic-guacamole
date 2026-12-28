@@ -6,12 +6,12 @@ jobs:
   copy:
     runs-on: ubuntu-latest
     steps:
-      - name: Install regctl
-        run: |
-          curl -L https://github.com -o /usr/local/bin/regctl
-          chmod +x /usr/local/bin/regctl
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Copy Exact 17-Layer Image
         run: |
-          regctl registry login docker.io -u "${{ secrets.DOCKERHUB_USERNAME }}" -p "${{ secrets.DOCKERHUB_TOKEN }}"
-          regctl image copy docker.io/airebels/comfyui:stablev2 docker.io/${{ secrets.DOCKERHUB_USERNAME }}/comfyui:stablev2
+          docker buildx imagetools create -t ${{ secrets.DOCKERHUB_USERNAME }}/comfyui:stablev2 docker.io/airebels/comfyui:stablev2
