@@ -1,0 +1,27 @@
+name: Mirror Docker and HF
+on:
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Copy Docker Image
+        run: |
+          skopeo copy --override-arch amd64 --override-os linux \
+            docker://docker.io/airebels/comfyui:stablev2 \
+            docker://docker.io/${{ secrets.DOCKERHUB_USERNAME }}/comfyui:stablev2
+
+      - name: Copy Hugging Face Repo
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          pip install -q "huggingface_hub[cli]"
+          hf download skhaai/airebels --local-dir ./hf-backup
+          hf upload phanbao27/comfy-models ./hf-backup .
