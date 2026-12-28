@@ -1,0 +1,17 @@
+name: Exact 1-to-1 Docker Copy
+on:
+  workflow_dispatch:
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install regctl
+        run: |
+          curl -L https://github.com -o /usr/local/bin/regctl
+          chmod +x /usr/local/bin/regctl
+
+      - name: Copy Exact 17-Layer Image
+        run: |
+          regctl registry login docker.io -u "${{ secrets.DOCKERHUB_USERNAME }}" -p "${{ secrets.DOCKERHUB_TOKEN }}"
+          regctl image copy docker.io/airebels/comfyui:stablev2 docker.io/${{ secrets.DOCKERHUB_USERNAME }}/comfyui:stablev2
